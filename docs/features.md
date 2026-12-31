@@ -28,12 +28,17 @@ Store questions, explanations and choice labels in several languages. Text that 
 
 ## Grading
 
-Check a submitted answer and get a correct or incorrect result. There is no partial credit, and attempts are not stored.
+Check an answer to a single question and get a correct or incorrect result. There is no partial credit, and these checks are not stored.
+
+## Exams
+
+Put saved questions into an exam with a title and a fixed order. Learners get the questions without the answers, submit once, and receive a score. Their answers are saved.
 
 ## Not available yet
 
 - Tagging questions
-- Saving student answers
+- Reading back submitted answers or past scores
+- Listing, updating or deleting exams
 - Automatic grading of written and code answers
 - Changing a question's categories after creation
 - A REST API or user interface

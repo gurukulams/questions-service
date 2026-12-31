@@ -1,6 +1,6 @@
 # Question Bank Service
 
-Gurukulams Question Bank Service is a Java library for authoring, translating, categorizing and grading questions. It stores data in PostgreSQL. It has no REST API or server of its own: you call its classes from your application.
+Gurukulams Question Bank Service is a Java library for authoring, translating, categorizing and grading questions, and for running exams. It stores data in PostgreSQL. It has no REST API or server of its own: you call its classes from your application.
 
 ## Features
 
@@ -8,8 +8,9 @@ Gurukulams Question Bank Service is a Java library for authoring, translating, c
 - Create, read, update, delete and list questions by category
 - Translations with fallback to the default text
 - Automatic grading for the three choice-based types
+- Exams with one scored submission per user
 
-**Note:** returned questions include the correct answers. Remove them before showing a question to a student. See [Answer visibility](docs/functionalities.md#answer-visibility).
+**Note:** questions returned by `QuestionService` include the correct answers. Remove them before showing a question to a student. See [Answer visibility](docs/functionalities.md#answer-visibility).
 
 ## Documentation
 
@@ -37,13 +38,10 @@ You need:
 
 - JDK 23 or later
 - Docker
-- A GitHub username and access token that can read GitHub Packages, used to download the build plugin
 
 ```shell
 docker compose up -d
-export USER_NAME=<github-username>
-export ACCESS_TOKEN=<github-token>
-./mvnw -s src/main/res/.m2/settings.xml clean package
+./mvnw clean package
 ```
 
 The database must be running during the build. The [SQLComponents](https://github.com/sqlcomponents/sqlcomponents) Maven plugin reads its schema, as configured in `sql-components.yml`, to generate `DataManager` and the model and store classes.
@@ -55,7 +53,7 @@ docker compose down -v
 docker compose up -d
 ```
 
-The build also runs Checkstyle, the tests and a coverage check that requires 95% line coverage of the service package. The tests delete all question data in the local database.
+The build also runs Checkstyle, the tests and a coverage check that requires 95% line coverage of the service package. The tests delete all question and exam data in the local database.
 
 ## CI and release
 

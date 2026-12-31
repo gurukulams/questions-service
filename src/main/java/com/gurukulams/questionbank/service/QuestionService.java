@@ -9,6 +9,9 @@ import com.gurukulams.questionbank.model.QuestionLocalized;
 import com.gurukulams.questionbank.payload.Question;
 import com.gurukulams.questionbank.payload.QuestionType;
 
+import com.gurukulams.questionbank.store.AnswerStore;
+import com.gurukulams.questionbank.store.ExamQuestionsStore;
+import com.gurukulams.questionbank.store.ExamStore;
 import com.gurukulams.questionbank.store.MatchesStore;
 import com.gurukulams.questionbank.store.QuestionCategoryStore;
 import com.gurukulams.questionbank.store.QuestionChoiceLocalizedStore;
@@ -100,6 +103,21 @@ public class QuestionService {
      */
     private final QuestionTagStore questionTagStore;
 
+    /**
+     * ExamStore.
+     */
+    private final ExamStore examStore;
+
+    /**
+     * ExamQuestionsStore.
+     */
+    private final ExamQuestionsStore examQuestionsStore;
+
+    /**
+     * AnswerStore.
+     */
+    private final AnswerStore answerStore;
+
 
     /**
      * initializes.
@@ -126,6 +144,9 @@ public class QuestionService {
         this.questionTagStore = dataManager
                 .getQuestionTagStore();
         this.matchesStore = dataManager.getMatchesStore();
+        this.examStore = dataManager.getExamStore();
+        this.examQuestionsStore = dataManager.getExamQuestionsStore();
+        this.answerStore = dataManager.getAnswerStore();
     }
 
     /**
@@ -901,6 +922,13 @@ public class QuestionService {
                        final QuestionType questionType)
             throws SQLException {
 
+        if (!this.examQuestionsStore.select()
+                .where(ExamQuestionsStore.questionId().eq(questionId))
+                .execute(this.dataSource)
+                .isEmpty()) {
+            throw new IllegalStateException("Question is used in an exam");
+        }
+
         if (QuestionType.MATCH_THE_FOLLOWING.equals(questionType)) {
             deleteMatches(questionId);
         }
@@ -955,6 +983,9 @@ public class QuestionService {
      * Deletes Questions.
      */
     public void delete() throws SQLException {
+        this.answerStore.delete().execute(this.dataSource);
+        this.examQuestionsStore.delete().execute(this.dataSource);
+        this.examStore.delete().execute(this.dataSource);
         this.matchesStore.delete().execute(this.dataSource);
         this.questionCategoryStore.delete().execute(this.dataSource);
         this.questionTagStore.delete().execute(this.dataSource);
