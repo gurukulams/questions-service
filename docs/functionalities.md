@@ -9,6 +9,8 @@ Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 QuestionService questionService =
         new QuestionService(validator, DataManager.getManager(), dataSource);
 AnswerService answerService = new AnswerService(questionService);
+ExamService examService = new ExamService(questionService, answerService,
+        DataManager.getManager(), dataSource);
 ```
 
 ## Validation
@@ -101,9 +103,9 @@ For match the following, send both `choices` and `matches`.
 questionService.delete(id, QuestionType.CHOOSE_THE_BEST);
 ```
 
-Deletes the question with its choices, translations, category links and match pairs. Pass the stored type.
+Deletes the question with its choices, translations, category links and match pairs. Pass the stored type. A question that is used in an exam cannot be deleted, and `delete` throws `IllegalStateException`.
 
-`questionService.delete()`, with no arguments, deletes **every** question and its related data. The tests use it for cleanup.
+`questionService.delete()`, with no arguments, deletes **every** question, exam and submitted answer. The tests use it for cleanup.
 
 ## Grade an answer
 
@@ -123,6 +125,41 @@ boolean correct = answerService.answer(questionId, submitted);
 - If a choose-the-best question has several correct choices, only one of them is accepted.
 - An unknown question ID returns `false`.
 
+## Exams
+
+### Create an exam
+
+```java
+Exam exam = examService.create("Java basics", "First term",
+        new Question[] {first, second}, "teacher");
+```
+
+The questions must already be saved, because only their IDs are used. Their order is kept. A blank title, no questions, a repeated question or an unsaved one throws `IllegalArgumentException`. The description may be null.
+
+### List exam questions
+
+```java
+Question[] questions = examService.list(exam.id(), userName);
+```
+
+Returns the questions in exam order, in the default language. Everyone except the creator of the exam gets them without the `answer`, the explanation and the correct-choice flags, and with matches shuffled.
+
+### Submit
+
+```java
+int score = examService.submit(userName, exam.id(),
+        new String[] {firstAnswer, secondAnswer});
+```
+
+- Pass one answer per question, in the order returned by `list`. Use `null` for an unanswered question.
+- Each answer uses the format in [Grade an answer](#grade-an-answer). For match the following, keep the choices in the listed order and put the matches in the order that pairs with them.
+- The score is the number of correct answers. Written and code answers are saved but add nothing to it.
+- A user can submit an exam only once. A second attempt throws `IllegalStateException`. If two attempts arrive at the same moment, the database rejects one with `SQLException`.
+- All answers are saved together, or none are.
+- A wrong number of answers, or an unknown exam, throws `IllegalArgumentException`.
+
+The library does not check who may take an exam. Your application must make sure `userName` is the signed-in user.
+
 ## Translations
 
 Only the language of a `Locale` is used, so `en_GB` and `en_US` share a translation. Creating a question with a locale saves the text both as the default and as that language's translation.
@@ -131,7 +168,7 @@ Only the language of a `Locale` is used, so `en_GB` and `en_US` share a translat
 
 `list` returns a null `answer` field to everyone except `tom` (`QuestionService.OWNER_USER`).
 
-Results are still **not** safe to show to students:
+Results from `QuestionService` are still **not** safe to show to students. Use `ExamService.list` for exams, or filter them yourself:
 
 - `read` always returns the `answer` field.
 - `read` and `list` always include the correct-choice flags.

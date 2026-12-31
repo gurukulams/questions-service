@@ -8,6 +8,7 @@ flowchart TD
     subgraph lib[gurukulams.questionbank]
         answer[AnswerService]
         question[QuestionService]
+        exam[ExamService]
         validation[Validation rules]
         store[Generated DataManager and stores]
     end
@@ -15,6 +16,10 @@ flowchart TD
 
     app --> question
     app --> answer
+    app --> exam
+    exam --> question
+    exam --> answer
+    exam --> store
     answer --> question
     question --> validation
     question --> store
@@ -27,7 +32,7 @@ All packages are under `com.gurukulams.questionbank`.
 
 | Package | Contents | Source |
 | --- | --- | --- |
-| `service` | `QuestionService` (persistence and rules) and `AnswerService` (grading) | Hand written |
+| `service` | `QuestionService` (persistence and rules), `AnswerService` (grading) and `ExamService` (exams and submissions) | Hand written |
 | `payload` | `Question` and `QuestionType`, used in the public API | Hand written |
 | `validation` | `ValidQuestion`, `QuestionValidator` and the `QuestionRules` group | Hand written |
 | `model` | One record per table, such as `QuestionChoice` | Generated |
@@ -62,6 +67,9 @@ erDiagram
     question ||--o{ question_category : "filed under"
     question ||--o{ question_tag : "tagged with"
     question ||--o{ answer : "answered by"
+    exam ||--o{ exam_questions : contains
+    question ||--o{ exam_questions : "asked in"
+    exam ||--o{ answer : receives
     question ||--o{ matches : pairs
 ```
 
@@ -74,11 +82,13 @@ erDiagram
 | `matches` | Links a choice ID to a match ID. A distractor has no choice ID. |
 | `question_category` | Category IDs of a question |
 | `question_tag` | Reserved for tags, not written to yet |
-| `answer` | Reserved for student answers, not written to yet |
+| `exam` | Title, description and audit fields |
+| `exam_questions` | Questions of an exam and their positions |
+| `answer` | Submitted answers, one per user, exam and question |
 
 The `matches` table has no primary key or foreign keys. Its link to `question` in the diagram is by `question_id` only.
 
-The schema scripts are in [`src/main/resources/db/upgrades`](../src/main/resources/db/upgrades). `V1__practice.sql` creates the main tables, `V2__matches.sql` adds `matches`, and `init.sql` creates database users and the database if they are missing. The library does not run these scripts itself. Docker Compose runs them when it creates the local database.
+The schema scripts are in [`src/main/resources/db/upgrades`](../src/main/resources/db/upgrades). `V1__practice.sql` creates the main and exam tables, `V2__matches.sql` adds `matches`, and `init.sql` creates database users and the database if they are missing. The library does not run these scripts itself. Docker Compose runs them when it creates the local database.
 
 ## Design notes
 
