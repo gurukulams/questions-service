@@ -35,7 +35,8 @@ public class ExamService {
      * @param questions
      * @return exam
      */
-    public Exam create(final Question[] questions) {
+    public Exam create(final Question[] questions,
+                       final String createdBy) {
         return null;
     }
 
@@ -44,18 +45,20 @@ public class ExamService {
      * @param examId
      * @return questions
      */
-    public Question[] list(final UUID examId) {
+    public Question[] list(final UUID examId,
+                           final String userName) {
         return null;
     }
 
     /**
      * checks whether the given answer is correct.returns true if correct.
      *
-     * @param questionId the question id
+     * @param examId the exam id
      * @param answers     the answers
      * @return true boolean
      */
-    public final boolean answer(final UUID questionId,
+    public final boolean answer(final String userName,
+                                final UUID examId,
                                 final String[] answers) {
         return false;
     }
